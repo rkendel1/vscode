@@ -9,7 +9,6 @@ import { Emitter } from '../../../../base/common/event.js';
 import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { isEqual } from '../../../../base/common/resources.js';
-import { truncate } from '../../../../base/common/strings.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { URI } from '../../../../base/common/uri.js';
 import * as nls from '../../../../nls.js';
@@ -21,7 +20,7 @@ import { EditorInput, IEditorCloseHandler } from '../../../common/editor/editorI
 import { IChatEditingSession, ModifiedFileEntryState } from '../common/chatEditingService.js';
 import { IChatModel } from '../common/chatModel.js';
 import { IChatService } from '../common/chatService.js';
-import { ChatAgentLocation, ChatEditorInputTitleMaxLength } from '../common/constants.js';
+import { ChatAgentLocation } from '../common/constants.js';
 import { IClearEditingSessionConfirmationOptions } from './actions/chatActions.js';
 import type { IChatEditorOptions } from './chatEditor.js';
 
@@ -142,7 +141,7 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 		return ChatEditorInput.TypeID;
 	}
 
-	private getFullName(): string {
+	override getName(): string {
 		// If we have a resolved model, use its title
 		if (this.model?.title) {
 			return this.model.title;
@@ -166,11 +165,6 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 		// Fall back to default naming pattern
 		const defaultName = nls.localize('chatEditorName', "Chat") + (this.inputCount > 0 ? ` ${this.inputCount + 1}` : '');
 		return defaultName;
-	}
-
-	override getName(): string {
-		// The displayed name of the tab should always be truncated.
-		return truncate(this.getFullName(), ChatEditorInputTitleMaxLength);
 	}
 
 	override getIcon(): ThemeIcon {
