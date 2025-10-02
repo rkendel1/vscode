@@ -9,6 +9,7 @@ import { Emitter } from '../../../../base/common/event.js';
 import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { isEqual } from '../../../../base/common/resources.js';
+import { truncate } from '../../../../base/common/strings.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { URI } from '../../../../base/common/uri.js';
 import * as nls from '../../../../nls.js';
@@ -20,9 +21,11 @@ import { EditorInput, IEditorCloseHandler } from '../../../common/editor/editorI
 import { IChatEditingSession, ModifiedFileEntryState } from '../common/chatEditingService.js';
 import { IChatModel } from '../common/chatModel.js';
 import { IChatService } from '../common/chatService.js';
-import { ChatAgentLocation } from '../common/constants.js';
+import { IChatSessionsService } from '../common/chatSessionsService.js';
+import { ChatAgentLocation, ChatEditorInputTitleMaxLength } from '../common/constants.js';
 import { IClearEditingSessionConfirmationOptions } from './actions/chatActions.js';
 import type { IChatEditorOptions } from './chatEditor.js';
+import { getChatSessionType } from './chatSessions/common.js';
 
 const ChatEditorIcon = registerIcon('chat-editor-label-icon', Codicon.chatSparkle, nls.localize('chatEditorLabelIcon', 'Icon of the chat editor label.'));
 
@@ -35,6 +38,7 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 	private readonly inputCount: number;
 	public sessionId: string | undefined;
 	private hasCustomTitle: boolean = false;
+	private chatSessionContributionName: string | undefined;
 
 	private model: IChatModel | undefined;
 
@@ -57,6 +61,7 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 		readonly options: IChatEditorOptions,
 		@IChatService private readonly chatService: IChatService,
 		@IDialogService private readonly dialogService: IDialogService,
+		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
 	) {
 		super();
 
@@ -144,7 +149,8 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 	override getName(): string {
 		// If we have a resolved model, use its title
 		if (this.model?.title) {
-			return this.model.title;
+			// Only truncate if the default title is being used (don't truncate custom titles)
+			return this.model.hasCustomTitle ? this.model.title : truncate(this.model.title, ChatEditorInputTitleMaxLength);
 		}
 
 		// If we have a sessionId but no resolved model, try to get the title from persisted sessions
@@ -162,8 +168,23 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 			}
 		}
 
+		const inputCountSuffix = (this.inputCount > 0 ? ` ${this.inputCount + 1}` : '');
+
+		// Get contributed chat session type to determine the display name
+		const chatSessionType = getChatSessionType(this);
+		if (chatSessionType !== 'local' && !this.chatSessionContributionName) {
+			// Try to get the display name from the contribution
+			const contributions = this.chatSessionsService.getAllChatSessionContributions();
+			const contribution = contributions.find(c => c.type === chatSessionType);
+			this.chatSessionContributionName = contribution?.displayName;
+		}
+
+		if (this.chatSessionContributionName) {
+			return nls.localize('chatEditorContributionName', "{0} chat", this.chatSessionContributionName) + inputCountSuffix;
+		}
+
 		// Fall back to default naming pattern
-		const defaultName = nls.localize('chatEditorName', "Chat") + (this.inputCount > 0 ? ` ${this.inputCount + 1}` : '');
+		const defaultName = nls.localize('chatEditorName', "Chat") + inputCountSuffix;
 		return defaultName;
 	}
 
