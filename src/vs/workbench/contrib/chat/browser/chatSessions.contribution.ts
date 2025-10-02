@@ -27,7 +27,7 @@ import { ChatContextKeys } from '../common/chatContextKeys.js';
 import { IChatProgress, IChatService } from '../common/chatService.js';
 import { ChatSession, ChatSessionStatus, IChatSessionContentProvider, IChatSessionItem, IChatSessionItemProvider, IChatSessionsExtensionPoint, IChatSessionsService } from '../common/chatSessionsService.js';
 import { ChatSessionUri } from '../common/chatUri.js';
-import { ChatAgentLocation, ChatModeKind } from '../common/constants.js';
+import { ChatAgentLocation, ChatEditorInputTitleMaxLength, ChatModeKind } from '../common/constants.js';
 import { CHAT_CATEGORY } from './actions/chatActions.js';
 import { IChatEditorOptions } from './chatEditor.js';
 import { VIEWLET_ID } from './chatSessions/view/chatSessionsView.js';
@@ -638,7 +638,7 @@ class CodingAgentChatImplementation extends Disposable implements IChatAgentImpl
 				);
 				const options: IChatEditorOptions = {
 					pinned: true,
-					preferredTitle: truncate(chatSessionItem.label, 30),
+					preferredTitle: truncate(chatSessionItem.label, ChatEditorInputTitleMaxLength),
 				};
 
 				// Prefetch the chat session content to make the subsequent editor swap quick
@@ -666,7 +666,7 @@ class CodingAgentChatImplementation extends Disposable implements IChatAgentImpl
 					});
 					progress([{
 						kind: 'markdownContent',
-						content: new MarkdownString(localize('continueInNewChat', 'Continue **{0}** in a new chat editor', truncate(chatSessionItem.label, 30))),
+						content: new MarkdownString(localize('continueInNewChat', 'Continue **{0}** in a new chat editor', truncate(chatSessionItem.label, ChatEditorInputTitleMaxLength))),
 					}]);
 				}
 			} catch (error) {

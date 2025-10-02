@@ -21,7 +21,7 @@ import { EditorInput, IEditorCloseHandler } from '../../../common/editor/editorI
 import { IChatEditingSession, ModifiedFileEntryState } from '../common/chatEditingService.js';
 import { IChatModel } from '../common/chatModel.js';
 import { IChatService } from '../common/chatService.js';
-import { ChatAgentLocation } from '../common/constants.js';
+import { ChatAgentLocation, ChatEditorInputTitleMaxLength } from '../common/constants.js';
 import { IClearEditingSessionConfirmationOptions } from './actions/chatActions.js';
 import type { IChatEditorOptions } from './chatEditor.js';
 
@@ -170,7 +170,7 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 
 	override getName(): string {
 		// The displayed name of the tab should always be truncated.
-		return truncate(this.getFullName(), 20);
+		return truncate(this.getFullName(), ChatEditorInputTitleMaxLength);
 	}
 
 	override getIcon(): ThemeIcon {
